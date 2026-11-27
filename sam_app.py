@@ -358,14 +358,14 @@ class FresnelScreen(BaseScreen):
         super().__init__(**kwargs)
         self.distance=field('المسافة بين الطرفين بالكيلومتر','5')
         self.freq=field('التردد بالغيغاهرتز GHz','5.8')
-        self.pos=field('نسبة خلو منطقة Fresnel المطلوبة %','60')
-        for w in (self.distance,self.freq,self.pos): self.body.add_widget(w)
+        self.clearance_pct=field('نسبة خلو منطقة Fresnel المطلوبة %','60')
+        for w in (self.distance,self.freq,self.clearance_pct): self.body.add_widget(w)
         b=SAMButton(text='احسب نصف قطر Fresnel عند منتصف المسار'); b.bind(on_release=lambda *_: self.calc()); self.body.add_widget(b)
         self.result_label=label('النتيجة تظهر هنا',15,WHITE,False,150); self.body.add_widget(panel(self.result_label))
         self.body.add_widget(label('الحساب عند منتصف المسار فقط وبافتراض مسار حر. يلزم دراسة التضاريس وارتفاع الهوائيات وانحناء الأرض والعوائق وهامش إضافي قبل اعتماد ارتفاع التركيب.',12,MUTED,False,85))
     def calc(self):
         try:
-            d=float(self.distance.text); f=float(self.freq.text); pct=float(self.pos.text)
+            d=float(self.distance.text); f=float(self.freq.text); pct=float(self.clearance_pct.text)
             if d<=0 or f<=0 or not 0<pct<=100: raise ValueError()
             # F1 radius at midpoint, metres: 8.657 * sqrt(D_km / (4*f_GHz))
             r=8.657*((d/(4*f))**0.5); clear=r*pct/100
@@ -390,15 +390,15 @@ class TicketScreen(BaseScreen):
     title_text='إنشاء بلاغ دعم فني'
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.name=field('اسم المشترك أو صاحب البلاغ')
+        self.customer_name=field('اسم المشترك أو صاحب البلاغ')
         self.phone=field('رقم التواصل')
         self.area=field('الحي / المنطقة')
         self.issue=field('وصف المشكلة')
-        for w in (self.name,self.phone,self.area,self.issue): self.body.add_widget(w)
+        for w in (self.customer_name,self.phone,self.area,self.issue): self.body.add_widget(w)
         b=SAMButton(text='حفظ البلاغ على الهاتف'); b.bind(on_release=lambda *_:self.save()); self.body.add_widget(b)
         self.result=label('البلاغات تحفظ محلياً على هذا الهاتف فقط. لا يتم إرسالها تلقائياً إلى الشركة.',13,MUTED,False,110); self.body.add_widget(panel(self.result))
     def save(self):
-        vals=[x.text.strip() for x in (self.name,self.phone,self.area,self.issue)]
+        vals=[x.text.strip() for x in (self.customer_name,self.phone,self.area,self.issue)]
         if not any(vals): self.result.text='أدخل على الأقل وصف المشكلة.'; return
         app=App.get_running_app(); app.save_history('بلاغ دعم فني',' | '.join(vals))
         self.result.text='تم حفظ البلاغ محلياً في سجل التطبيق. يمكنك نسخ تفاصيله وإرسالها لقسم الدعم بالطريقة المعتمدة لديكم.'

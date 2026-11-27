@@ -301,25 +301,25 @@ class TopologyScreen(BaseScreen):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.body.add_widget(label('سجّل عناصر الشبكة واربط كل عنصر بمصدر التغذية أو الموقع الأب. تُحفظ البيانات محلياً على الهاتف.',13,MUTED,False,62))
-        self.name=field('اسم الموقع / البرج / العلبة')
+        self.node_name_field=field('اسم الموقع / البرج / العلبة')
         self.kind=field('نوع العنصر (برج / Sector / CPE / علبة / سويتش)')
         self.parent=field('العنصر الأب أو مصدر الربط (اختياري)')
         self.host=field('عنوان IP للإدارة (اختياري)')
         self.link=field('نوع الربط: لاسلكي / Ethernet / ألياف / غير معروف')
         self.notes=field('ملاحظات الفني (اختياري)')
-        for w in (self.name,self.kind,self.parent,self.host,self.link,self.notes): self.body.add_widget(w)
+        for w in (self.node_name_field,self.kind,self.parent,self.host,self.link,self.notes): self.body.add_widget(w)
         b=SAMButton(text='حفظ عنصر في خريطة الشبكة'); b.bind(on_release=lambda *_: self.add_node()); self.body.add_widget(b)
         self.result_label=label('لا توجد عناصر مسجلة بعد.',13,WHITE,False,280); self.body.add_widget(panel(self.result_label))
         refresh=SAMButton(text='تحديث الخريطة',background_color=(0.25,0.26,0.29,1)); refresh.bind(on_release=lambda *_: self.refresh()); self.body.add_widget(refresh)
         self.body.add_widget(label('ملاحظة: هذه خريطة توثيقية يدوية في هذا الإصدار؛ لا تستنتج تلقائياً أن كل برج متصل بآخر. اربط العناصر حسب التوصيل الفعلي الموثّق من فريقكم.',11,MUTED,False,65))
     def on_pre_enter(self,*_): self.refresh()
     def add_node(self):
-        name=self.name.text.strip(); kind=self.kind.text.strip()
+        name=self.node_name_field.text.strip(); kind=self.kind.text.strip()
         if not name or not kind:
             self.result_label.text='يرجى إدخال اسم العنصر ونوعه.'; return
         node={'name':name,'kind':kind,'parent':self.parent.text.strip(),'ip':self.host.text.strip(),'link':self.link.text.strip(),'notes':self.notes.text.strip(),'created':datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
         app=App.get_running_app(); app.topology.append(node); app.save_topology()
-        for w in (self.name,self.kind,self.parent,self.host,self.link,self.notes): w.text=''
+        for w in (self.node_name_field,self.kind,self.parent,self.host,self.link,self.notes): w.text=''
         self.refresh(); app.save_history('إضافة عنصر خريطة',f'{name} | {kind}')
     def refresh(self):
         rows=App.get_running_app().topology
@@ -351,6 +351,7 @@ class PoEScreen(BaseScreen):
             App.get_running_app().save_history('حاسبة PoE',f'{v}V × {a}A = {p:.2f}W')
         except Exception: self.result_label.text='أدخل أرقاماً صحيحة. مثال: 24 فولت و0.5 أمبير و10% فقد.'
 
+
 class FresnelScreen(BaseScreen):
     title_text='حاسبة Fresnel للرابط اللاسلكي'
     def __init__(self, **kwargs):
@@ -372,6 +373,7 @@ class FresnelScreen(BaseScreen):
             App.get_running_app().save_history('حاسبة Fresnel',f'F1={r:.2f}m؛ الخلو={clear:.2f}m')
         except Exception: self.result_label.text='تحقق من المسافة والتردد والنسبة المدخلة.'
 
+
 class CustomerScreen(BaseScreen):
     title_text='مساعد المشترك وحل الأعطال'
     def __init__(self, **kwargs):
@@ -382,6 +384,7 @@ class CustomerScreen(BaseScreen):
         for title,msg in items:
             b=SAMButton(text=title,background_color=PANEL); b.bind(on_release=lambda inst,m=msg,t=title:self.show(t,m)); self.body.add_widget(b)
     def show(self,title,msg): self.out.text=title+'\n\n'+msg
+
 
 class TicketScreen(BaseScreen):
     title_text='إنشاء بلاغ دعم فني'
@@ -399,6 +402,7 @@ class TicketScreen(BaseScreen):
         if not any(vals): self.result.text='أدخل على الأقل وصف المشكلة.'; return
         app=App.get_running_app(); app.save_history('بلاغ دعم فني',' | '.join(vals))
         self.result.text='تم حفظ البلاغ محلياً في سجل التطبيق. يمكنك نسخ تفاصيله وإرسالها لقسم الدعم بالطريقة المعتمدة لديكم.'
+
 
 class HistoryScreen(BaseScreen):
     title_text='سجل الفحوصات'
